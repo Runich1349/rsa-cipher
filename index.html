@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Шифрование</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>RSA Шифрование и Расшифровка</h1>
+    </header>
+
+    <main>
+        <!-- ОКНО 1: Управление ключами -->
+        <section id="keys-window">
+            <h2>1. Ключи</h2>
+            
+            <div>
+                <label for="public-key">Открытый ключ (e:n):</label><br>
+                <input type="text" id="public-key" placeholder="Например: 65537:3233">
+            </div>
+
+            <div>
+                <label for="private-key">Закрытый ключ (d:n):</label><br>
+                <input type="text" id="private-key" placeholder="Например: 2753:3233">
+            </div>
+
+            <div class="buttons-row">
+                <button type="button" id="generate-keys-btn">Сгенерировать ключи</button>
+                <button type="button" id="open-advanced-btn">Расширенные настройки (p, q, e)</button>
+                <button type="button" id="open-alphabet-btn">Настройки алфавита</button>
+
+                <div class="dropdown">
+                    <button type="button" id="shift-menu-btn">Режим сдвига: Без сдвига ▾</button>
+                    <div id="shift-dropdown-menu" class="dropdown-menu">
+                        <button type="button" data-shift="none">Без сдвига</button>
+                        <button type="button" data-shift="prev-plain">По коду предыдущего символа</button>
+                        <button type="button" data-shift="prev-cipher">По зашифрованному коду предыдущего</button>
+                    </div>
+                </div>
+            </div>
+
+            <p id="encoding-status" style="font-size: 0.85rem; color: #94a3b8; margin-top: 8px;">
+                Режим кодирования: Стандартный (UTF-8)
+            </p>
+        </section>
+
+        <!-- ОКНО 2: Шифрование -->
+        <section id="encrypt-window">
+            <h2>2. Шифрование</h2>
+
+            <div>
+                <label for="plain-text">Исходный текст:</label><br>
+                <textarea id="plain-text" rows="4" placeholder="Введите текст для шифрования..."></textarea>
+            </div>
+
+            <button type="button" id="encrypt-btn">Зашифровать</button>
+
+            <div>
+                <label for="cipher-output">Зашифрованный текст:</label><br>
+                <textarea id="cipher-output" rows="4" readonly placeholder="Здесь появится шифротекст..."></textarea>
+            </div>
+        </section>
+
+        <!-- ОКНО 3: Расшифровка -->
+        <section id="decrypt-window">
+            <h2>3. Расшифровка</h2>
+
+            <div>
+                <label for="cipher-input">Зашифрованный текст:</label><br>
+                <textarea id="cipher-input" rows="4" placeholder="Вставьте числа шифротекста через пробел..."></textarea>
+            </div>
+
+            <button type="button" id="decrypt-btn">Расшифровать</button>
+
+            <div>
+                <label for="decrypted-output">Расшифрованный текст:</label><br>
+                <textarea id="decrypted-output" rows="4" readonly placeholder="Здесь появится исходный текст..."></textarea>
+            </div>
+        </section>
+    </main>
+
+    <!-- ОКНО 4: Расширенные настройки (модальное окно) -->
+    <dialog id="advanced-modal">
+        <h2>Параметры математики RSA</h2>
+        <p>Здесь можно задать простые числа вручную или посмотреть сгенерированные значения.</p>
+
+        <div>
+            <label for="param-p">Простое число p:</label><br>
+            <input type="text" id="param-p" placeholder="Простое число p">
+        </div>
+
+        <div>
+            <label for="param-q">Простое число q:</label><br>
+            <input type="text" id="param-q" placeholder="Простое число q">
+        </div>
+
+        <div>
+            <label for="param-e">Открытая экспонента e:</label><br>
+            <input type="text" id="param-e" value="65537">
+        </div>
+
+        <div>
+            <button type="button" id="apply-params-btn">Вычислить ключи</button>
+            <button type="button" id="close-advanced-btn">Закрыть</button>
+        </div>
+    </dialog>
+
+    <!-- ОКНО 5: Настройки алфавита и кодирования -->
+    <dialog id="alphabet-modal">
+        <h2>Настройки алфавита и кодирования</h2>
+        <p>Выберите стандартный режим для любого текста или задайте учебный алфавит.</p>
+
+        <div>
+            <label for="encoding-mode">Режим кодирования:</label><br>
+            <select id="encoding-mode">
+                <option value="utf8">Стандартный (UTF-8 байты)</option>
+                <option value="custom">Учебный алфавит (по кодам)</option>
+            </select>
+        </div>
+
+        <div id="custom-alphabet-settings">
+            <div>
+                <label for="alphabet-chars">Символы алфавита (строгий учет регистра):</label><br>
+                <input type="text" id="alphabet-chars" value="ABCDEFGHIJKLMNOPQRSTUVWXYZ">
+            </div>
+
+            <div>
+                <label for="alphabet-start">Начальный индекс (если не загружен файл):</label><br>
+                <select id="alphabet-start">
+                    <option value="1" selected>С 1 (A=1, B=2, C=3...)</option>
+                    <option value="0">С 0 (A=0, B=1, C=2...)</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="alphabet-file">Или загрузить свой алфавит (.txt):</label><br>
+                <input type="file" id="alphabet-file" accept=".txt">
+                <small id="file-info">1-я строка: символы подряд; 2-я строка: коды через пробел</small>
+            </div>
+        </div>
+
+        <div>
+            <button type="button" id="apply-alphabet-btn">Применить</button>
+            <button type="button" id="close-alphabet-btn">Закрыть</button>
+        </div>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
